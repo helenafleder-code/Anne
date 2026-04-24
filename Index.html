@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banana World Runner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(#fff3a1, #ffd45c, #f0a92f);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game {
+      position: relative;
+      width: 430px;
+      height: 720px;
+      overflow: hidden;
+      border: 5px solid #6b3f00;
+      border-radius: 22px;
+      background: linear-gradient(#fff6b7 0%, #ffe06b 35%, #e7a23a 100%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    }
+
+    #sky {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 300px;
+      background: linear-gradient(#fffbd1, #ffe98c);
+      z-index: 0;
+    }
+
+    .cloud {
+      position: absolute;
+      font-size: 44px;
+      opacity: 0.75;
+      animation: float 4s ease-in-out infinite alternate;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0) rotate(-4deg); }
+      to { transform: translateY(14px) rotate(4deg); }
+    }
+
+    .banana-house {
+      position: absolute;
+      width: 74px;
+      height: 90px;
+      background: #ffe14b;
+      border: 4px solid #744700;
+      border-radius: 40px 40px 14px 14px;
+      z-index: 1;
+      box-shadow: inset -10px -10px rgba(129, 80, 0, 0.18);
+    }
+
+    .banana-house::before {
+      content: "";
+      position: absolute;
+      top: -22px;
+      left: 10px;
+      width: 50px;
+      height: 34px;
+      background: #8b5a12;
+      border-radius: 50% 50% 5px 5px;
+      transform: rotate(-6deg);
+    }
+
+    .banana-house::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 24px;
+      width: 24px;
+      height: 36px;
+      background: #8b5a12;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .window {
+      position: absolute;
+      top: 35px;
+      left: 12px;
+      width: 16px;
+      height: 16px;
+      background: #b8f1ff;
+      border: 3px solid #5b3500;
+      border-radius: 50%;
+    }
+
+    .window.two {
+      left: 46px;
+    }
+
+    .banana-river {
+      position: absolute;
+      width: 160px;
+      height: 55px;
+      background: #ffe761;
+      border: 4px solid #9e6500;
+      border-radius: 50%;
+      z-index: 1;
+      opacity: 0.9;
+      transform: rotate(-18deg);
+      box-shadow: inset -8px -8px rgba(117, 78, 0, 0.15);
+    }
+
+    .banana-bush {
+      position: absolute;
+      width: 58px;
+      height: 42px;
+      background: #d8c735;
+      border: 3px solid #6e5200;
+      border-radius: 50%;
+      z-index: 1;
+    }
+
+    .banana-bush::before,
+    .banana-bush::after {
+      content: "";
+      position: absolute;
+      width: 42px;
+      height: 36px;
+      background: #eadf4b;
+      border: 3px solid #6e5200;
+      border-radius: 50%;
+      top: -16px;
+    }
+
+    .banana-bush::before { left: -10px; }
+    .banana-bush::after { right: -10px; }
+
+    .banana-car-bg {
+      position: absolute;
+      width: 82px;
+      height: 38px;
+      background: #ffe145;
+      border: 3px solid #5d3900;
+      border-radius: 40px 14px 40px 14px;
+      z-index: 1;
+      transform: rotate(-10deg);
+    }
+
+    .banana-car-bg::before,
+    .banana-car-bg::after {
+      content: "";
+      position: absolute;
+      bottom: -12px;
+      width: 18px;
+      height: 18px;
+      background: #3b2a13;
+      border-radius: 50%;
+    }
+
+    .banana-car-bg::before { left: 12px; }
+    .banana-car-bg::after { right: 12px; }
+
+    #road {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        linear-gradient(to right,
+          transparent 0%, transparent 30%,
+          rgba(255,255,255,0.45) 31%, rgba(255,255,255,0.45) 32%,
+          transparent 33%, transparent 64%,
+          rgba(255,255,255,0.45) 65%, rgba(255,255,255,0.45) 66%,
+          transparent 67%),
+        linear-gradient(#e7a83a, #b96b18);
+      clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+      z-index: 2;
+    }
+
+    #player {
+      position: absolute;
+      bottom: 54px;
+      left: 180px;
+      width: 76px;
+      height: 125px;
+      transition: left 0.16s ease, bottom 0.12s ease;
+      z-index: 8;
+    }
+
+    .hair {
+      position: absolute;
+      top: 18px;
+      left: 6px;
+      width: 64px;
+      height: 82px;
+      background: #7b3f00;
+      border-radius: 40px 40px 35px 35px;
+      z-index: 1;
+    }
+
+    .banana-body {
+      position: absolute;
+      top: 8px;
+      left: 22px;
+      width: 38px;
+      height: 88px;
+      background: #ffe135;
+      border: 3px solid #5b3a00;
+      border-radius: 50% 50% 45% 45%;
+      transform: rotate(-7deg);
+      z-index: 2;
+      box-shadow: inset -6px -8px rgba(130, 80, 0, 0.2);
+    }
+
+    .face {
+      position: absolute;
+      top: 28px;
+      left: 31px;
+      width: 26px;
+      height: 24px;
+      z-index: 4;
+    }
+
+    .face::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 1px;
+      width: 5px;
+      height: 5px;
+      background: #222;
+      border-radius: 50%;
+      box-shadow: 16px 0 #222;
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 6px;
+      width: 13px;
+      height: 8px;
+      border-bottom: 3px solid #222;
+      border-radius: 50%;
+    }
+
+    .blush {
+      position: absolute;
+      top: 39px;
+      left: 26px;
+      width: 9px;
+      height: 6px;
+      background: #ff8bbd;
+      border-radius: 50%;
+      z-index: 5;
+      box-shadow: 24px 0 #ff8bbd;
+    }
+
+    .hat {
+      position: absolute;
+      top: 0;
+      left: 21px;
+      width: 44px;
+      height: 18px;
+      background: #ff7ac8;
+      border: 3px solid #5b3a00;
+      border-radius: 12px 12px 4px 4px;
+      z-index: 5;
+    }
+
+    .hat::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: -10px;
+      width: 62px;
+      height: 9px;
+      background: #ff7ac8;
+      border: 3px solid #5b3a00;
+      border-radius: 50%;
+    }
+
+    .outfit {
+      position: absolute;
+      top: 69px;
+      left: 16px;
+      width: 52px;
+      height: 34px;
+      background: #ff6fbd;
+      border: 3px solid #5b3a00;
+      clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+      z-index: 4;
+    }
+
+    .outfit::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 19px;
+      width: 10px;
+      height: 22px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 8px;
+    }
+
+    .shoe {
+      position: absolute;
+      bottom: 1px;
+      width: 28px;
+      height: 14px;
+      background: white;
+      border: 3px solid #222;
+      border-radius: 18px 18px 8px 8px;
+      z-index: 6;
+    }
+
+    .shoe.left { left: 9px; }
+    .shoe.right { right: 8px; }
+
+    .shoe::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 5px;
+      width: 13px;
+      height: 2px;
+      background: #222;
+      box-shadow: 0 4px #222;
+    }
+
+    .obstacle, .coin {
+      position: absolute;
+      z-index: 7;
+    }
+
+    .obstacle {
+      width: 92px;
+      height: 58px;
+      background: #ffe135;
+      border: 4px solid #5b3a00;
+      border-radius: 45px 15px 45px 15px;
+      transform: rotate(-10deg);
+      box-shadow: inset -8px -8px 0 rgba(130, 80, 0, 0.25);
+    }
+
+    .obstacle.train {
+      width: 105px;
+      height: 62px;
+      border-radius: 36px 18px 36px 18px;
+    }
+
+    .obstacle.train::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      width: 18px;
+      height: 18px;
+      background: #b8f1ff;
+      border: 3px solid #5b3a00;
+      border-radius: 4px;
+      box-shadow: 28px 0 #b8f1ff, 56px 0 #b8f1ff;
+    }
+
+    .obstacle.train::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 15px;
+      width: 18px;
+      height: 18px;
+      background: #2f2619;
+      border-radius: 50%;
+      box-shadow: 34px 0 #2f2619, 68px 0 #2f2619;
+    }
+
+    .obstacle.car::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 24px;
+      width: 34px;
+      height: 18px;
+      background: #b8f1ff;
+      border: 3px solid #5b3a00;
+      border-radius: 12px 12px 3px 3px;
+    }
+
+    .obstacle.car::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 13px;
+      width: 18px;
+      height: 18px;
+      background: #2f2619;
+      border-radius: 50%;
+      box-shadow: 50px 0 #2f2619;
+    }
+
+    .coin {
+      width: 34px;
+      height: 24px;
+      background: #ffef5a;
+      border: 3px solid #6b4700;
+      border-radius: 50% 10% 50% 10%;
+      transform: rotate(-25deg);
+      box-shadow: inset -4px -3px rgba(130, 80, 0, 0.25);
+    }
+
+    #ui {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 20;
+      color: #3d2500;
+      font-weight: bold;
+      background: rgba(255, 255, 255, 0.65);
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    #message {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 30;
+      background: rgba(255, 219, 76, 0.86);
+      color: #3d2500;
+      font-size: 24px;
+      font-weight: bold;
+      padding: 30px;
+      line-height: 1.35;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="game">
+    <div id="sky"></div>
+
+    <div class="cloud" style="left: 35px; top: 25px;">🍌☁️</div>
+    <div class="cloud" style="right: 30px; top: 70px;">🍌☁️</div>
+
+    <div class="banana-house" style="left: 18px; top: 185px;"><div class="window"></div><div class="window two"></div></div>
+    <div class="banana-house" style="right: 18px; top: 230px; transform: scale(.85);"><div class="window"></div><div class="window two"></div></div>
+
+    <div class="banana-river" style="left: -42px; top: 345px;"></div>
+    <div class="banana-river" style="right: -48px; top: 440px; transform: rotate(16deg);"></div>
+
+    <div class="banana-bush" style="left: 22px; top: 515px;"></div>
+    <div class="banana-bush" style="right: 30px; top: 125px;"></div>
+    <div class="banana-bush" style="right: 18px; top: 565px;"></div>
+
+    <div class="banana-car-bg" style="left: 30px; top: 615px;"></div>
+    <div class="banana-car-bg" style="right: 25px; top: 340px; transform: rotate(12deg);"></div>
+
+    <div id="road"></div>
+
+    <div id="ui">
+      Score: <span id="score">0</span><br />
+      Little bananas: <span id="coins">0</span>
+    </div>
+
+    <div id="player">
+      <div class="hair"></div>
+      <div class="hat"></div>
+      <div class="banana-body"></div>
+      <div class="face"></div>
+      <div class="blush"></div>
+      <div class="outfit"></div>
+      <div class="shoe left"></div>
+      <div class="shoe right"></div>
+    </div>
+
+    <div id="message">
+      Banana World Runner<br /><br />
+      Press SPACE to start<br />
+      Move: ← → / A D<br />
+      Jump: ↑ / W<br /><br />
+      Collect little bananas!
+    </div>
+  </div>
+
+  <script>
+    const game = document.getElementById("game");
+    const player = document.getElementById("player");
+    const scoreText = document.getElementById("score");
+    const coinsText = document.getElementById("coins");
+    const message = document.getElementById("message");
+
+    const lanes = [72, 180, 288];
+    let currentLane = 1;
+    let isJumping = false;
+    let jumpTime = 0;
+    let score = 0;
+    let bananas = 0;
+    let speed = 4;
+    let running = false;
+    let objects = [];
+    let frame = 0;
+
+    function startGame() {
+      document.querySelectorAll(".obstacle, .coin").forEach(el => el.remove());
+      objects = [];
+      currentLane = 1;
+      score = 0;
+      bananas = 0;
+      speed = 4;
+      frame = 0;
+      running = true;
+      message.classList.add("hidden");
+      updatePlayer();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updatePlayer() {
+      player.style.left = lanes[currentLane] + "px";
+
+      if (isJumping) {
+        jumpTime++;
+        const jumpHeight = Math.sin(jumpTime / 34 * Math.PI) * 145;
+        player.style.bottom = 54 + jumpHeight + "px";
+
+        if (jumpTime >= 34) {
+          isJumping = false;
+          jumpTime = 0;
+          player.style.bottom = "54px";
+        }
+      }
+    }
+
+    function spawnObject(type) {
+      const lane = Math.floor(Math.random() * lanes.length);
+      const el = document.createElement("div");
+
+      if (type === "obstacle") {
+        const obstacleType = Math.random() > 0.5 ? "train" : "car";
+        el.className = "obstacle " + obstacleType;
+      } else {
+        el.className = "coin";
+      }
+
+      el.style.left = (lanes[lane] + (type === "coin" ? 17 : -14)) + "px";
+      el.style.top = "-95px";
+      game.appendChild(el);
+
+      objects.push({
+        element: el,
+        type: type,
+        lane: lane,
+        y: -95,
+        collected: false
+      });
+    }
+
+    function rectsOverlap(a, b) {
+      return !(
+        a.right < b.left ||
+        a.left > b.right ||
+        a.bottom < b.top ||
+        a.top > b.bottom
+      );
+    }
+
+    function gameOver() {
+      running = false;
+      message.innerHTML =
+        "Game Over!<br /><br />" +
+        "Score: " + score + "<br />" +
+        "Little bananas: " + bananas + "<br /><br />" +
+        "Press SPACE to restart";
+      message.classList.remove("hidden");
+    }
+
+    function gameLoop() {
+      if (!running) return;
+
+      frame++;
+      score++;
+      scoreText.textContent = score;
+      coinsText.textContent = bananas;
+
+      if (frame % 90 === 0) spawnObject("obstacle");
+      if (frame % 55 === 0) spawnObject("coin");
+      if (frame % 520 === 0) speed += 0.45;
+
+      updatePlayer();
+
+      const playerRect = player.getBoundingClientRect();
+
+      for (let index = objects.length - 1; index >= 0; index--) {
+        const obj = objects[index];
+        obj.y += speed;
+        obj.element.style.top = obj.y + "px";
+
+        const objRect = obj.element.getBoundingClientRect();
+
+        if (rectsOverlap(playerRect, objRect)) {
+          if (obj.type === "coin" && !obj.collected) {
+            obj.collected = true;
+            bananas++;
+            obj.element.remove();
+            objects.splice(index, 1);
+            continue;
+          }
+
+          if (obj.type === "obstacle" && !isJumping) {
+            gameOver();
+            return;
+          }
+        }
+
+        if (obj.y > 780) {
+          obj.element.remove();
+          objects.splice(index, 1);
+        }
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+
+      if (key === " " && !running) {
+        startGame();
+      }
+
+      if (!running) return;
+
+      if ((key === "arrowleft" || key === "a") && currentLane > 0) {
+        currentLane--;
+      }
+
+      if ((key === "arrowright" || key === "d") && currentLane < lanes.length - 1) {
+        currentLane++;
+      }
+
+      if ((key === "arrowup" || key === "w") && !isJumping) {
+        isJumping = true;
+        jumpTime = 0;
+      }
+
+      updatePlayer();
+    });
+  </script>
+</body>
+</html>
